@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Events 2026 – Map, Table & Gantt (Add Event)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<link rel="stylesheet" href="https://unpkg.com/frappe-gantt@0.6.1/dist/frappe-gantt.css" />
+<style>
+body {font-family: Arial, sans-serif; margin: 0;}
+header {padding: 16px; background: #0f6cbd; color: white;}
+.toolbar {display: flex; flex-wrap: wrap; gap: 8px; margin: 12px;}
+.tabs {display: flex; gap: 8px; margin: 0 12px;}
+.tab-btn {padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fafafa; cursor: pointer;}
+.tab-btn.active {background: #e6f2ff; border-color: #99c4ff;}
+.view {display: none;}
+.view.active {display: block;}
+#map {height: 500px; margin-top: 10px;}
+#gantt .bar text {fill: black !important; font-weight: bold;}
+table {width: 100%; border-collapse: collapse; margin-top: 10px;}
+th, td {border: 1px solid #ccc; padding: 6px;}
+th {background: #f0f0f0;}
+.highlight {background-color: #ffff99 !important;}
+form {margin-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(200px, 1fr)); gap: 10px;}
+form label {display: flex; flex-direction: column; font-size: 14px;}
+form input {padding: 6px;}
+</style>
+</head>
+<body>
+<header><h1>Events 2026 – Map, Table & Gantt</h1></header>
+<div class='toolbar'>
+<label>Month:</label><select id='monthSelect'><option value=''>All</option><option value='2026-01'>January 2026</option><option value='2026-03'>March 2026</option><option value='2026-04'>April 2026</option><option value='2026-05'>May 2026</option><option value='2026-06'>June 2026</option><option value='2026-10'>October 2026</option><option value='2026-12'>December 2026</option></select>
+<label>Event:</label><select id='eventSelect'><option value=''>Select event</option><option value='0'>Airspace World 2026</option><option value='1'>SESAR Open Workshop CP2</option><option value='2'>Transport Research Arena</option><option value='3'>International Air Transportation R&D Symposium</option><option value='4'>UMEX 2026</option><option value='5'>Amsterdam Drone Week</option><option value='6'>XPONENTIAL Europe</option><option value='7'>Commercial UAV Forum (Europe)</option><option value='8'>World Drone Congress</option><option value='9'>International Drone Show</option><option value='10'>DroneShow Robotics 2026</option><option value='11'>Japan Drone 2026</option><option value='12'>ICAO AAM Symposium</option><option value='13'>ICAO GISS</option><option value='14'>SESAR Innovation Days 2026</option><option value='15'>EASN Conference 2026</option><option value='16'>EU SAFIR-Ready Executive Conference 2026</option></select>
+<button id='resetBtn'>Reset</button>
+</div>
+<div class='tabs'>
+<button class='tab-btn active' data-target='mapView'>Map</button>
+<button class='tab-btn' data-target='tableView'>Table</button>
+<button class='tab-btn' data-target='ganttView'>Gantt</button>
+</div>
+<div id='mapView' class='view active'><div id='map'></div></div>
+<div id='tableView' class='view'>
+<table id='table'><thead><tr><th>Event</th><th>Start</th><th>End</th><th>City</th><th>Country</th></tr></thead><tbody></tbody></table>
+<h3>Add new event</h3>
+<form id='addForm'>
+<label>Name<input id='f_name' required></label>
+<label>Start<input id='f_start' placeholder='YYYY-MM-DD' required></label>
+<label>End<input id='f_end' placeholder='YYYY-MM-DD' required></label>
+<label>City<input id='f_city' required></label>
+<label>Country<input id='f_country' required></label>
+<label>Latitude<input id='f_lat' type='number' step='0.0001' required></label>
+<label>Longitude<input id='f_lon' type='number' step='0.0001' required></label>
+<label style='grid-column:1/-1;'>URL<input id='f_url' placeholder='https://example.com' required></label>
+<button type='submit' style='grid-column:1/-1;'>Add Event</button>
+</form>
+</div>
+<div id='ganttView' class='view'><div id='gantt'></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/frappe-gantt@0.6.1/dist/frappe-gantt.min.js"></script>
+<script>
+const DATA = [{"name": "Airspace World 2026", "start": "2026-05-26", "end": "2026-05-28", "city": "Lisbon", "country": "Portugal", "lat": 38.7169, "lon": -9.139, "month_val": "2026-05", "month_txt": "May 2026", "continent": "Europe", "color": "blue", "url": "https://airspaceworld.com/"}, {"name": "SESAR Open Workshop CP2", "start": "2026-03-23", "end": "2026-03-24", "city": "Brussels", "country": "Belgium", "lat": 50.8503, "lon": 4.3517, "month_val": "2026-03", "month_txt": "March 2026", "continent": "Europe", "color": "blue", "url": "https://www.sesarju.eu/node/5232"}, {"name": "Transport Research Arena", "start": "2026-05-18", "end": "2026-05-21", "city": "Budapest", "country": "Hungary", "lat": 47.4979, "lon": 19.0402, "month_val": "2026-05", "month_txt": "May 2026", "continent": "Europe", "color": "blue", "url": "https://traconference.eu/"}, {"name": "International Air Transportation R&D Symposium", "start": "2026-06-15", "end": "2026-06-19", "city": "Delft", "country": "Netherlands", "lat": 52.0116, "lon": 4.3571, "month_val": "2026-06", "month_txt": "June 2026", "continent": "Europe", "color": "blue", "url": "https://www.atrdsymposium.org/upcoming-symposium/"}, {"name": "UMEX 2026", "start": "2026-01-20", "end": "2026-01-22", "city": "Abu Dhabi", "country": "UAE", "lat": 24.4539, "lon": 54.3773, "month_val": "2026-01", "month_txt": "January 2026", "continent": "Asia", "color": "red", "url": "https://www.umexabudhabi.ae/en"}, {"name": "Amsterdam Drone Week", "start": "2026-03-10", "end": "2026-03-13", "city": "Amsterdam", "country": "Netherlands", "lat": 52.3676, "lon": 4.9041, "month_val": "2026-03", "month_txt": "March 2026", "continent": "Europe", "color": "blue", "url": "https://www.adwworld.com/"}, {"name": "XPONENTIAL Europe", "start": "2026-03-24", "end": "2026-03-26", "city": "Dusseldorf", "country": "Germany", "lat": 51.2277, "lon": 6.7735, "month_val": "2026-03", "month_txt": "March 2026", "continent": "Europe", "color": "blue", "url": "https://www.xponential-europe.com/"}, {"name": "Commercial UAV Forum (Europe)", "start": "2026-04-22", "end": "2026-04-23", "city": "Amsterdam", "country": "Netherlands", "lat": 52.3676, "lon": 4.9041, "month_val": "2026-04", "month_txt": "April 2026", "continent": "Europe", "color": "blue", "url": "https://www.forumuav.com/attend/"}, {"name": "World Drone Congress", "start": "2026-05-21", "end": "2026-05-23", "city": "Shenzhen", "country": "China", "lat": 22.5431, "lon": 114.0579, "month_val": "2026-05", "month_txt": "May 2026", "continent": "Asia", "color": "red", "url": "https://droneworldcongress.com/en-US/Reg"}, {"name": "International Drone Show", "start": "2026-06-03", "end": "2026-06-04", "city": "Odense", "country": "Denmark", "lat": 55.4038, "lon": 10.4024, "month_val": "2026-06", "month_txt": "June 2026", "continent": "Europe", "color": "blue", "url": "https://internationaldroneshow.com/"}, {"name": "DroneShow Robotics 2026", "start": "2026-06-16", "end": "2026-06-18", "city": "São Paulo", "country": "Brazil", "lat": -23.5505, "lon": -46.6333, "month_val": "2026-06", "month_txt": "June 2026", "continent": "South America", "color": "orange", "url": "https://droneshowla.com/"}, {"name": "Japan Drone 2026", "start": "2026-06-03", "end": "2026-06-05", "city": "Tokyo", "country": "Japan", "lat": 35.6895, "lon": 139.6917, "month_val": "2026-06", "month_txt": "June 2026", "continent": "Asia", "color": "red", "url": "https://ssl.japan-drone.com/en_la/index.html"}, {"name": "ICAO AAM Symposium", "start": "2026-12-01", "end": "2026-12-03", "city": "Bangkok", "country": "Thailand", "lat": 13.7563, "lon": 100.5018, "month_val": "2026-12", "month_txt": "December 2026", "continent": "Asia", "color": "red", "url": "https://www.icao.int/events/second-advanced-air-mobility-symposium-aam-2026"}, {"name": "ICAO GISS", "start": "2026-04-14", "end": "2026-04-16", "city": "Marrakech", "country": "Morocco", "lat": 31.6295, "lon": -7.9811, "month_val": "2026-04", "month_txt": "April 2026", "continent": "Africa", "color": "green", "url": "https://www.icao.int/events/icao-global-implementation-support-symposium-2026-0"}, {"name": "SESAR Innovation Days 2026", "start": "2026-12-07", "end": "2026-12-11", "city": "Cork", "country": "Ireland", "lat": 51.8985, "lon": -8.4756, "month_val": "2026-12", "month_txt": "December 2026", "continent": "Europe", "color": "blue", "url": "https://www.linkedin.com/posts/sesar-joint-undertaking_sids-2026-sesar-ju-activity-7402664774284529665-p6FI"}, {"name": "EASN Conference 2026", "start": "2026-10-27", "end": "2026-10-30", "city": "Toulouse", "country": "France", "lat": 43.6047, "lon": 1.4442, "month_val": "2026-10", "month_txt": "October 2026", "continent": "Europe", "color": "blue", "url": "https://newsletter.easn.net/issues/newsletter-2025-issue-3/easn-news/europes-aerospace-innovation-takes-flight-toulouse"}, {"name": "EU SAFIR-Ready Executive Conference 2026", "start": "2026-03-31", "end": "2026-03-31", "city": "Liège", "country": "Belgium", "lat": 50.6326, "lon": 5.5797, "month_val": "2026-03", "month_txt": "March 2026", "continent": "Europe", "color": "blue", "url": "https://www.eventbrite.be/e/safir-ready-executive-conference-310326-future-of-drone-logistics-tickets-1414267284519"}];
+const map = L.map('map').setView([25,10],2);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+const cluster=L.markerClusterGroup();map.addLayer(cluster);
+const markers=new Map();
+function rebuildMarkers(){cluster.clearLayers();markers.clear();DATA.forEach((ev,idx)=>{const m=L.marker([ev.lat,ev.lon]);m.bindPopup(`<b>${ev.name}</b><br>${ev.start} - ${ev.end}<br><a href='${ev.url}' target='_blank'>Visit site</a>`);cluster.addLayer(m);markers.set(idx,m);});}
+rebuildMarkers();
+function renderTable(){const tbody=document.querySelector('#table tbody');tbody.innerHTML='';DATA.forEach((ev,idx)=>{const tr=document.createElement('tr');tr.dataset.idx=idx;tr.innerHTML=`<td>${ev.name}</td><td>${ev.start}</td><td>${ev.end}</td><td>${ev.city}</td><td>${ev.country}</td>`;tbody.appendChild(tr);});}
+renderTable();
+let gantt=new Gantt('#gantt',DATA.map((ev,idx)=>({id:String(idx),name:ev.name,start:ev.start,end:ev.end,progress:100})),{view_mode:'Month',date_format:'YYYY-MM-DD'});
+const tabs=document.querySelectorAll('.tab-btn');tabs.forEach(btn=>btn.addEventListener('click',()=>{tabs.forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(btn.dataset.target).classList.add('active');}));
+const eventSelect=document.getElementById('eventSelect');eventSelect.addEventListener('change',()=>{const idx=parseInt(eventSelect.value);if(!isNaN(idx)){const ev=DATA[idx];map.setView([ev.lat,ev.lon],10);const m=markers.get(idx);if(m)m.openPopup();document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.querySelector(".tab-btn[data-target='mapView']").classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById('mapView').classList.add('active');highlightRow(idx);highlightGantt(idx);}});
+function highlightRow(idx){document.querySelectorAll('#table tbody tr').forEach(r=>r.classList.remove('highlight'));const row=document.querySelector(`#table tbody tr[data-idx='${idx}']`);if(row){row.classList.add('highlight');row.scrollIntoView({behavior:'smooth',block:'center'});}}
+function highlightGantt(idx){const bars=document.querySelectorAll('.bar');bars.forEach(b=>b.classList.remove('highlight'));const bar=document.querySelector(`.bar[data-id='${idx}']`);if(bar){bar.classList.add('highlight');bar.scrollIntoView({behavior:'smooth',block:'center'});}}
+// Add event form
+const addForm=document.getElementById('addForm');addForm.addEventListener('submit',e=>{e.preventDefault();const ev={name:f_name.value.trim(),start:f_start.value.trim(),end:f_end.value.trim(),city:f_city.value.trim(),country:f_country.value.trim(),lat:parseFloat(f_lat.value),lon:parseFloat(f_lon.value),url:f_url.value.trim()};if(!/^\d{4}-\d{2}-\d{2}$/.test(ev.start)||!/^\d{4}-\d{2}-\d{2}$/.test(ev.end)){alert('Invalid date format');return;}if(new Date(ev.start)>new Date(ev.end)){alert('Start after end');return;}if(isNaN(ev.lat)||ev.lat<-90||ev.lat>90||isNaN(ev.lon)||ev.lon<-180||ev.lon>180){alert('Invalid coordinates');return;}if(!/^https?:\/\//i.test(ev.url)){alert('Invalid URL');return;}DATA.push(ev);renderTable();rebuildMarkers();gantt=new Gantt('#gantt',DATA.map((ev,idx)=>({id:String(idx),name:ev.name,start:ev.start,end:ev.end,progress:100})),{view_mode:'Month',date_format:'YYYY-MM-DD'});addForm.reset();alert('Event added');});
+</script>
+</body>
+</html>
